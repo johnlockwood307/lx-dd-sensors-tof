@@ -76,6 +76,13 @@ class ToFSubscriber(Node):
             #
             # Append the returned subscription to self.subs.
             # ------------------------------------------------
+            sub = self.create_subscription(
+                Range,
+                full_topic,
+                self._make_callback(name),
+                qos_profile_sensor_data
+            )
+            self.subs.append(sub)
 
         # Step 4: print on a timer, not from the callback. Activity 1 in
         # "Subscribing to the ToF sensor data" explains why the two are
@@ -104,7 +111,12 @@ class ToFSubscriber(Node):
             # range_m, and frame_id, replacing the `pass` below.
             # Do not print here.
             # ------------------------------------------------
-            pass
+            self.latest_readings[name] = ToFReading(
+                name,
+                msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9,
+                float(msg.range),
+                msg.header.frame_id
+            )
 
         return cb_range
 
